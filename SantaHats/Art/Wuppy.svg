@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+  <defs>
+    <linearGradient id="wool" x1=".08" y1=".7" x2=".91" y2=".28">
+      <stop stop-color="#63252c"/><stop offset=".54" stop-color="#ae342c"/><stop offset="1" stop-color="#ce5331"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1=".8" x2=".84" y2=".23">
+      <stop stop-color="#827973"/><stop offset=".48" stop-color="#c9bba2"/><stop offset="1" stop-color="#f0e4bf"/>
+    </linearGradient>
+  </defs>
+  <g id="crown">
+    <path fill="url(#wool)" stroke="#3b242b" stroke-width="2.4" stroke-linejoin="round" d="M90 213L118 161 132 155 145 126 174 115 207 119 255 148 293 150Q327 166 342 197L332 207 292 182 272 178 294 206 287 232 152 213Z"/>
+    <path fill="#512636" d="M96 212L127 167 156 152 151 141 178 127 164 155 177 170 151 190 161 210Z"/>
+    <path fill="#8b2c28" d="M186 140L222 148 247 167 282 177 286 187 235 172 219 161 194 160Z"/>
+    <path fill="#dd6940" d="M149 129L175 117 200 120 224 133 189 127 193 132 169 126Z"/>
+    <path fill="#e4713d" d="M237 151L272 152 296 159 285 158 315 169 331 188 303 172 280 165 260 165Z"/>
+    <path fill="#a43324" d="M160 194L185 158 184 174 202 183 180 205Z"/>
+  </g>
+  <g id="cuff" transform="translate(400 0)">
+    <path fill="#201f22" opacity=".45" d="M93 211L148 260 182 255 221 264 246 249 289 253 306 225 250 207 134 198Z"/>
+    <path fill="url(#fur)" stroke="#40322e" stroke-width="2.4" stroke-linejoin="round" d="M78 216L98 196 103 185 140 190 155 178 178 173 207 187 236 181 251 193 274 191 299 201 313 235 291 221 274 242 260 222 242 217 224 246 207 233 180 223 146 244 116 220Z"/>
+    <path fill="#796856" d="M86 213L116 194 145 202 164 194 153 216 170 215 146 239 119 218Z"/>
+    <path fill="#fff1bd" d="M156 187L179 177 192 187 218 194 229 185 244 193 225 204 212 218 176 191 166 198Z"/>
+    <path fill="#f6dfad" d="M239 204L274 194 302 211 284 204 276 222 266 211Z"/>
+    <path fill="#b9a080" d="M182 219L198 219 225 230 237 218 224 242 205 231Z"/>
+  </g>
+</svg>

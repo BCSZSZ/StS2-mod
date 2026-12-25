@@ -1,0 +1,11 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+  <Import Project="../../Sts2PathDiscovery.props" />
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <NoWarn>$(NoWarn);MSB3270</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SantaHats.csproj" />
+    <Reference Include="sts2" HintPath="$(Sts2DataDir)/sts2.dll" />
+  </ItemGroup>
+</Project>

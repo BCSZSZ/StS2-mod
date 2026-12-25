@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+  <defs>
+    <linearGradient id="wool" x1=".08" y1=".7" x2=".91" y2=".28">
+      <stop stop-color="#5a2335"/><stop offset=".54" stop-color="#ae342c"/><stop offset="1" stop-color="#db593c"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1=".8" x2=".84" y2=".23">
+      <stop stop-color="#827973"/><stop offset=".48" stop-color="#c9bba2"/><stop offset="1" stop-color="#f0e4bf"/>
+    </linearGradient>
+  </defs>
+  <g id="crown">
+    <path fill="url(#wool)" stroke="#462737" stroke-width="2.4" stroke-linejoin="round" d="M108 233L115 197 135 157 165 140 145 136Q112 148 84 191L65 176Q97 103 156 92L188 93 224 107 250 141 266 152 287 227Z"/>
+    <path fill="#602632" d="M113 219L128 183 153 167 140 167 170 139 202 134 169 117 113 138 146 135 159 143 122 180Z"/>
+    <path fill="#792536" d="M84 167L102 137 140 120 119 139 154 128 137 143 109 155Z"/>
+    <path fill="#de734c" d="M130 104L155 94 190 96 218 106 243 135 210 115 175 107 178 104Z"/>
+    <path fill="#e17d54" d="M234 140L264 155 278 202 267 191 264 175Z"/>
+    <path fill="#8f2529" d="M188 199L215 163 214 181 247 171 227 194Z"/>
+  </g>
+  <g id="cuff" transform="translate(400 0)">
+    <path fill="#141e37" opacity=".48" d="M96 225Q130 284 214 267L255 266 296 227 195 219Z"/>
+    <path fill="url(#fur)" stroke="#43303c" stroke-width="2.4" stroke-linejoin="round" d="M92 219L102 204 119 201 140 187 153 191 178 185 212 190 232 185 259 197 274 196 298 214 307 240 287 235 263 241 246 234 219 244 207 239 180 244 147 234 117 240 103 238 89 243Z"/>
+    <path fill="#746b78" d="M96 219L114 209 111 222 147 210 139 221 180 224 158 230 178 240 148 230 116 237 102 233 93 239Z"/>
+    <path fill="#fff5cc" d="M143 206L177 189 200 194 191 199 225 191 261 203 253 206 283 210 294 223 267 215 246 220 228 210 203 217 183 206 164 212 171 204Z"/>
+    <path fill="#a7a5a1" d="M181 239L209 224 228 234 257 225 271 235 245 231 218 240 209 235Z"/>
+  </g>
+</svg>

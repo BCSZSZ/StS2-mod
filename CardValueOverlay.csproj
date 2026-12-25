@@ -45,6 +45,7 @@
     <ItemGroup>
         <Compile Remove=".godot/**" />
         <Compile Remove="dist/**" />
+        <Compile Remove="SantaHats/**" />
         <Compile Remove="CardValueOverlay/**" />
         <Compile Remove="CardValueOverlay.Core/**" />
         <Compile Remove="CardValueOverlay.Tools/**" />
