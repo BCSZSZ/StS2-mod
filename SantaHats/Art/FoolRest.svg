@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="224" viewBox="0 0 224 112">
+  <defs>
+    <linearGradient id="wool" x1=".15" y1=".95" x2=".46" y2=".08">
+      <stop stop-color="#715866"/><stop offset=".22" stop-color="#b29c85"/><stop offset=".61" stop-color="#f6e1b6"/><stop offset="1" stop-color="#fff3ce"/>
+    </linearGradient>
+  </defs>
+  <!-- Near socket. The top rolls over the silhouette, the lower end tucks under the point. -->
+  <g transform="translate(-104 -57)">
+    <path fill="#472131" opacity=".53" d="M142 83Q211 95 186 151L172 161 149 157 169 133 166 103Z"/>
+    <path fill="url(#wool)" stroke="#442a32" stroke-width="2" stroke-linejoin="round" d="M122 84L124 76 133 68 135 71 145 66 160 71 158 67 173 76 180 88 181 83 191 99 193 116 196 114 193 132 186 141 188 142 180 154 167 158 157 152 162 149 158 143Q176 129 167 109L164 112 157 98 142 91 143 95 132 87Z"/>
+    <path fill="#927569" d="M125 83L137 81 152 88 149 82 166 98 165 92 175 103 179 121 174 117 171 135 167 137 169 140 159 146 166 149 161 151 170 156 180 152 188 140 180 143 188 127 178 134Q190 92 141 93Z"/>
+    <path fill="#fff6d9" d="M133 75L148 69 165 78 163 73 175 86 177 84 187 105 183 101 186 115 176 98 171 98 158 85 142 81Z"/>
+    <path fill="#e7c499" d="M191 124L184 131 183 138 177 146 184 141Z"/>
+  </g>
+  <!-- Far socket, foreshortened against the opposite temple. -->
+  <g transform="translate(-124 -59)">
+    <path fill="#4b2931" opacity=".55" d="M302 88L284 98 273 119 277 138 290 147 301 134 292 123Z"/>
+    <path fill="url(#wool)" stroke="#482c33" stroke-width="2" stroke-linejoin="round" d="M310 95L302 100 303 103 296 109 292 123 295 122 300 136 293 142 284 140 278 135 274 124 271 125 274 109 282 99 279 98 291 87 300 83 300 86 307 86Z"/>
+    <path fill="#876d69" d="M282 103L280 119 283 115 288 130 289 126 298 135 292 140 283 136 277 126 277 116 274 117Z"/>
+    <path fill="#fff8d8" d="M282 108L291 93 300 88 306 91 293 104 292 100 285 117Z"/>
+  </g>
+</svg>

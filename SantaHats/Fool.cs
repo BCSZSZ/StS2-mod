@@ -8,7 +8,7 @@ namespace SantaHats;
 internal sealed class Fool(Hat art)
 {
     private readonly ImageTexture _pattern = Hat.LoadLayer("Fool");
-    private ImageTexture? _cuff;
+    private ImageTexture? _cuff, _restCuffs;
     private Shader? _roll;
     private Shader? _shader;
 
@@ -27,7 +27,8 @@ internal sealed class Fool(Hat art)
 
     private const string Dye = """
         shader_type canvas_item;
-        uniform sampler2D wool : source_color, filter_linear, repeat_disable;
+        uniform sampler2D wool : source_color, filter_linear_mipmap, repeat_disable;
+        uniform float paint_lod;
         uniform vec4 region;
         uniform bool rotated;
         uniform vec4 patch;
@@ -45,20 +46,21 @@ internal sealed class Fool(Hat art)
             if (rotated) { p = vec2(1.0 - p.y, p.x); }
             float edge = fold.y + 16.0 - 0.004 * min(fold.x * fold.x, 8100.0);
             if (edge >= 0.0 && all(greaterThanEqual(p, vec2(0.0))) && all(lessThanEqual(p, vec2(1.0)))) {
-                vec4 paint = texture(wool, (patch.xy + p * patch.zw) / vec2(textureSize(wool, 0)));
+                vec4 paint = textureLod(wool, (patch.xy + p * patch.zw) / vec2(textureSize(wool, 0)), paint_lod);
                 vec3 dye = paint.rgb * (0.4 + 0.7 * texture(TEXTURE, UV).r);
                 COLOR.rgb = mix(COLOR.rgb, dye * tint.rgb, paint.a);
             }
         }
         """;
 
-    private Node2D Dress(Node2D sprite, string slot, Vector4 region, bool rotated, Vector4 patch)
+    private Node2D Dress(Node2D sprite, string slot, Vector4 region, bool rotated, Vector4 patch, float paintLod = 0)
     {
         var material = new ShaderMaterial { Shader = _shader ??= new Shader { Code = Dye } };
         material.SetShaderParameter("wool", _pattern);
         material.SetShaderParameter("region", region);
         material.SetShaderParameter("rotated", rotated);
         material.SetShaderParameter("patch", patch);
+        material.SetShaderParameter("paint_lod", paintLod);
         var anchor = MegaSlotNode.Create(sprite, slot);
         anchor.Call("set_normal_material", material);
         return anchor;
@@ -102,6 +104,22 @@ internal sealed class Fool(Hat art)
             if (moving)
                 FitRoll(spine, parent, fur, slot == "top_ear");
         }
+        void RestTrim(Node2D parent, bool near)
+        {
+            // Each point meets the hood on its own foreshortened arc. The
+            // original shadow still falls on the cloth underneath the pile.
+            var fur = new Sprite2D
+            {
+                Name = near ? "Fur" : "FurRight", Texture = _restCuffs ??= Hat.LoadLayer("FoolRest"),
+                RegionEnabled = true, RegionRect = new(near ? 0 : 224, 0, 224, 224),
+                Position = near ? new(97.3f, -41) : new(96, 34), RotationDegrees = 90,
+                Scale = Vector2.One * (63.3f / 224), ZIndex = 1,
+                TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps
+            };
+            parent.AddChild(fur);
+            art.MatchRestAtlas(fur, .581f * fur.Scale.X);
+            Track(fur, "head");
+        }
         void Track(Sprite2D piece, string name)
         {
             var slot = skeleton.FindSlot(name)!.BoundObject;
@@ -124,7 +142,7 @@ internal sealed class Fool(Hat art)
                     !shop, new(0, 0, 256, 256));
                 var back = Dress(sprite, "bottom_ear", shop ? new(1583, 228, 67, 65) : new(850, 2, 54, 56),
                     shop, new(272, 0, 256, 256));
-                Trim(front, "top_ear", new(-4, 9), 69, 86);
+                Trim(front, "top_ear", new(-8, 8), 108, 72);
                 Trim(back, "bottom_ear", new(21, 13), -51, 72);
                 break;
             case "character_select_fool":
@@ -136,10 +154,11 @@ internal sealed class Fool(Hat art)
                 diameter = 161;
                 break;
             case "restsite_fool":
-                Dress(sprite, "head", new(535, 154, 84, 113), true, new(0, 896, 452, 336));
-                head = Dress(sprite, "head_ear_overlap", new(535, 154, 84, 113), true, new(0, 896, 452, 336));
-                Trim(head, "head", new(97, -48), 34, 76);
-                Trim(head, "head", new(90, 36), 171, 73);
+                // The dyed area is four times the native 113 x 84 head region.
+                Dress(sprite, "head", new(535, 154, 84, 113), true, new(0, 896, 452, 336), paintLod: 2);
+                head = Dress(sprite, "head_ear_overlap", new(535, 154, 84, 113), true, new(0, 896, 452, 336), paintLod: 2);
+                RestTrim(head, true);
+                RestTrim(head, false);
                 first = new(5.5f, 1.5f);
                 second = new(5, 1);
                 diameter = 34;
@@ -153,6 +172,8 @@ internal sealed class Fool(Hat art)
             var ball = new Sprite2D { Name = "Pom", Texture = art.Pom, Position = offset,
                 Scale = Vector2.One * (diameter / 72), TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
             anchor.AddChild(ball);
+            if (rig == "restsite_fool")
+                art.MatchRestAtlas(ball, .581f * ball.Scale.X);
             Track(ball, name);
         }
         Cover("bell_1", first);

@@ -19,7 +19,27 @@ internal sealed class Hat
     private ImageTexture? _badges, _fur;
     public ImageTexture Badges => _badges ??= LoadLayer("Badges");
     public ImageTexture Fur => _fur ??= LoadLayer("Fur");
-    private Shader? _hornShader;
+    private Shader? _hornShader, _restShader;
+
+    // Keep the same texel density as the Spine atlas when the camp is magnified.
+    // At smaller sizes the normal screen-space mip level can still take over.
+    public void MatchRestAtlas(Sprite2D part, float texelsPerPixel)
+    {
+        _restShader ??= new Shader { Code = """
+            shader_type canvas_item;
+            uniform float min_lod;
+            varying vec4 tint;
+            void vertex() { tint = COLOR; }
+            void fragment() {
+                vec2 p = UV / TEXTURE_PIXEL_SIZE;
+                float footprint = max(length(dFdx(p)), length(dFdy(p)));
+                COLOR = textureLod(TEXTURE, UV, max(min_lod, log2(footprint))) * tint;
+            }
+            """ };
+        var material = new ShaderMaterial { Shader = _restShader };
+        material.SetShaderParameter("min_lod", -Mathf.Log(texelsPerPixel) / Mathf.Log(2));
+        part.Material = material;
+    }
 
     public ShaderMaterial HornSeam() => new()
     {

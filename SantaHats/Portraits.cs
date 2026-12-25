@@ -98,13 +98,13 @@ internal static class Portraits
         }
         else if (selection)
         {
-            Add(art.Fur, -86, -103, 113, -70);
-            Add(art.Fur, 63, -76, 151, 76);
+            Add(art.Fur, -69, -105, 116, -56);
+            Add(art.Fur, 74, -69, 155, 80);
         }
         else
         {
-            Add(art.Fur, -44, -37, 55, -58);
-            Add(art.Fur, 23, -42, 61, 72);
+            Add(art.Fur, -47, -30, 57, -75);
+            Add(art.Fur, 26, -35, 62, 64);
             Add(art.Pom, -70, 14, 29);
             Add(art.Pom, 62, 12, 29);
         }

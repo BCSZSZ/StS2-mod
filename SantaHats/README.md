@@ -38,4 +38,4 @@ The first two panels of a standard SVG in `Art/` hold the moving crown and fixed
 
 `Hat.cs` anchors each brim to a bone and uses damped springs for the crown and pom-pom. The Regent's pointed head supports the crown, so it bends and stretches less.
 
-`Fool.cs` recolors the original points with `Fool.svg`. In combat and shops, the angle between the first two bones of each point compresses the inner edge of `FoolCuff.svg`. Character select, rest sites and portraits use `Fur.svg`. Recheck the four sets of v0.115.0 atlas coordinates if an update or a skin rearranges the textures.
+`Fool.cs` recolors the original points with `Fool.svg`. In combat and shops, the angle between the first two bones of each point compresses the inner edge of `FoolCuff.svg`. The two arcs in `FoolRest.svg` follow the different folds on the near and far sides of the resting hood. The rest-site sprites sample the hats at the texel density of the corresponding Spine atlas. Character select and portraits use `Fur.svg`. Recheck the four sets of v0.115.0 atlas coordinates if an update or a skin rearranges the textures.

@@ -132,6 +132,18 @@ public sealed class Mod
                 _art.Fit(hat, fit.Cut, new(fit.X, fit.Y), fit.Width, fit.Degrees);
                 if (fit.Cut == Cut.Silent)
                     AttachHornBinding(sprite, spine, hat);
+                if (rig.StartsWith("rest_site_", StringComparison.Ordinal))
+                {
+                    // Atlas export scales in the rest-site rigs.
+                    float density = fit.Cut switch
+                    {
+                        Cut.Necrobinder => .569f, Cut.Defect => .480f, Cut.Osty => .410f, _ => .505f
+                    };
+                    var pom = hat.GetNode<Sprite2D>("Cloth/Pom");
+                    _art.MatchRestAtlas(hat, density * hat.Scale.X);
+                    hat.GetNode<Sprite2D>("Cloth").UseParentMaterial = true;
+                    _art.MatchRestAtlas(pom, density * hat.Scale.X * pom.Scale.X);
+                }
                 spine.ConnectWorldTransformsChanged(Hat.Motion(hat, fit.Cut));
                 if (slot != null)
                 {

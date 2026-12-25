@@ -75,8 +75,20 @@ func exercise(folder: String, rig: String):
 			patterns[anchors[0].get_node("SantaHat").texture] = true
 	if rig in ["ironclad", "silent", "characterselect_silent", "rest_site_silent"]:
 		await check_motion(sprite, anchors[0].get_node("SantaHat"))
-	if rig in ["characterselect_ironclad", "characterselect_silent"]:
-		check_portrait_fit(rig, anchors[0].get_node("SantaHat"))
+	if rig in ["characterselect_ironclad", "characterselect_silent", "rest_site_silent"]:
+		check_head_fit(rig, anchors[0].get_node("SantaHat"))
+	if rig == "restsite_fool":
+		# Both arcs start and end at the original folds, above the ear shadow.
+		for near in [true, false]:
+			var fur = sprite.find_child("Fur" if near else "FurRight", true, false)
+			assert(fur.z_index > 0 and fur.material is ShaderMaterial)
+			var img = fur.texture.get_image()
+			var arc = [Vector2(117, -54), Vector2(98, -28), Vector2(78, -35)] if near else [
+				Vector2(108, 40), Vector2(95, 29), Vector2(82, 35)]
+			for point in arc:
+				var uv = fur.transform.affine_inverse() * point - fur.get_rect().position
+				assert(Rect2(Vector2.ZERO, fur.get_rect().size).has_point(uv), "Cuff misses the root")
+				assert(img.get_pixelv(Vector2i(uv + fur.region_rect.position)).a > 0.8, "Exposed ear root")
 	for anim in data.get_animations():
 		var action: String = anim.get_name()
 		if action.begins_with("_") or expected == 0:
@@ -174,7 +186,7 @@ func check_roll(piece: Sprite2D, dye: ShaderMaterial, slot: String):
 		var sample = Vector2i(uv - piece.get_rect().position)
 		assert(roll_image.get_pixelv(sample).a > 0.9, "Exposed dye at " + str(sample))
 
-func check_portrait_fit(rig: String, hat: Sprite2D):
+func check_head_fit(rig: String, hat: Sprite2D):
 	# Sample the actual fur at features measured in the portrait's bone space.
 	# The SVG may be rasterized at a higher resolution than its logical size.
 	var image = hat.texture.get_image()
@@ -183,7 +195,12 @@ func check_portrait_fit(rig: String, hat: Sprite2D):
 		var uv = hat.transform.affine_inverse() * point - hat.offset + hat.region_rect.position
 		assert(hat.region_rect.has_point(uv))
 		return image.get_pixelv(Vector2i(uv * scale)).a
-	if rig == "characterselect_ironclad":
+	if rig == "rest_site_silent":
+		for point in [Vector2(86, 214), Vector2(118, 205), Vector2(125, 208), Vector2(143, 220)]:
+			assert(pixel.call(hat.transform * (point + hat.offset)) > 0.9, "Daylight above the near horn")
+		for point in [Vector2(85, 226), Vector2(108, 222), Vector2(131, 231)]:
+			assert(pixel.call(hat.transform * (point + hat.offset)) < 0.1, "Near horn pinched shut")
+	elif rig == "characterselect_ironclad":
 		for point in [Vector2(806, -142), Vector2(692, -422), Vector2(624, 217)]:
 			assert(pixel.call(point) > 0.9, "The cuff must cover all three visor peaks")
 	else:
