@@ -12,6 +12,7 @@
     <Reference Include="sts2" HintPath="$(Sts2DataDir)/sts2.dll" Private="false" />
     <Compile Remove="Tests/**" />
     <EmbeddedResource Include="Art/*.svg" />
+    <EmbeddedResource Include="workshop/preview.png" LogicalName="SantaHats.mod_image.png" />
     <None Update="SantaHats.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

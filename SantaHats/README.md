@@ -1,21 +1,26 @@
-# 全员圣诞帽 · Santa Hats
+# A Santa Hat for Everyone
 
-独立的《杀戮尖塔 2》外观模组，按 v0.115.0 的原版角色制作。无需 BaseLib 或 CardValueOverlay，不改战斗逻辑和存档。
+![The Defect wearing a Santa hat](workshop/icon.png)
 
-从安装包解压 `SantaHats.dll` 和 `SantaHats.json` 到游戏的 `mods/SantaHats/` 目录，在模组管理器启用 **Santa Hats | 全员圣诞帽**。帽子图案内嵌于 DLL。若其他皮肤替换了骨骼、头部轮廓或头像，帽子可能偏移或不显示。
+A standalone cosmetic mod for Slay the Spire 2, fitted to the original v0.115.0 characters. It leaves combat and saves alone and requires neither BaseLib nor CardValueOverlay.
 
-## 试戴范围
+## Installation
 
-- 铁甲战士的帽口沿面甲压低，储君的尖顶撑起窄帽身，毛边正中向下折。
-- 静默猎手的帽顶从两角之间垂下。侧面看，近角穿出红布，远角的根部被帽身遮住。
-- 愚者保留黄色兜帽，两支帽角换成圣诞红。根部各缝一圈白绒边，毛球包住铃铛，跟着帽角一起摆动。
-- 亡灵契约师的帽边沿颅骨倾斜，故障机器人的宽帽口避开镜片。
-- 异鸟宝宝和小异鸟、瓦皮、佩尔的士兵、奥斯提、抬王座的仆从、俯冲仆从及五种充能球也有帽子。
-- 覆盖战斗、休息处、商店、选角动画和头像、联机大厅及队友状态头像。
+Extract `SantaHats.dll` and `SantaHats.json` into `mods/SantaHats/` in the game directory. Enable **A Santa Hat for Everyone** in the mod manager. The DLL includes the hats and menu cover. Disable other character skins first. Replacing a skeleton, head shape or portrait can hide a hat or move it out of place.
 
-## 本地开发
+## Who gets a hat?
 
-使用 .NET 9 和已安装的游戏。Windows 下沿用仓库的 `STS2_MOD_PROFILE`，对应用户环境变量需包含 `sts2Path`、`modsPath` 和 Godot 4.5.1 .NET 版的 `godotPath`。从仓库根目录运行。
+- The Ironclad wears his low over the visor. The Regent's pointed head pushes up a narrow crown and pulls the brim down in the middle.
+- The Silent's hat folds between her horns. In profile, the near horn pokes through the cloth while the crown hides the base of the far horn.
+- The Fool keeps the yellow hood. Both points turn red, with fur at each base and a pom-pom bobbing over each bell.
+- The Necrobinder's brim follows the slope of her skull. The Defect's wide brim clears both lenses.
+- Look for tiny hats on Byrdpip, Byrdine, Wuppy, Pael's Legion, Osty, the Regent's throne bearers and diving minion, and all five orb types.
+
+Hats appear in combat, at rest sites and shops, on the character select screen and its portraits, in the multiplayer lobby and on teammate portraits.
+
+## Local development
+
+Use .NET 9 and an installed copy of the game. On Windows, set `STS2_MOD_PROFILE` to the name of a user environment variable containing the profile JSON with `sts2Path`, `modsPath` and `godotPath` (Godot 4.5.1 .NET). Run these commands from the repository root.
 
 ```powershell
 .\SantaHats\scripts\test.ps1
@@ -23,14 +28,14 @@
 .\SantaHats\scripts\package-workshop.ps1
 ```
 
-- 测试使用独立的 Godot 无窗口进程，在本地加载游戏资源和 Spine 扩展。检查骨骼跟随、翻转、形态切换、帽身摆动、头像切换和重复挂载。不会启动游戏。实机验收还需查看选角画面上沿、攻击动作和联机头像。
-- 本地安装要求游戏已关闭。脚本从独立暂存目录复制两个运行文件并核对 SHA-256。
-- 工坊脚本将 ZIP、封面、内容目录和私有新条目 VDF 写到 `dist/workshop/SantaHats/`。它不会上传，也不会更新 CardValueOverlay 的条目。
+- The offline test loads local game resources and the Spine extension in headless Godot. It checks the menu cover, bone tracking, flips, form changes, hat motion, portrait changes and duplicate attachments. Check character select cropping, attacks and multiplayer portraits in game.
+- Close the game before local installation. The script stages the two runtime files separately and verifies each copy with SHA-256.
+- Workshop packaging prepares the ZIP, content folder, preview, icon, description and a private new-item VDF in `dist/workshop/SantaHats/`. It runs offline and leaves the CardValueOverlay listing alone.
 
-## 调整版型
+## Adjusting the fit
 
-`Art/` 中常规版型的 SVG 前两格分别是活动帽身和固定帽口，每格 400 × 320，以 (200, 230) 对齐头部。猎手的战斗版型多一格近角包边。毛球用独立图层。`Fittings.cs` 记录各场景的骨骼、偏移、宽度和角度，`Portraits.cs` 则按头像显示尺寸定位。
+The first two panels of a standard SVG in `Art/` hold the moving crown and fixed brim. Each panel is 400 × 320 with the head anchor at (200, 230). The Silent's combat pattern adds a third panel around the near horn. Pom-poms use separate layers. `Fittings.cs` defines the bone, offset, width and angle for each scene. `Portraits.cs` fits hats to the displayed portrait size.
 
-`Hat.cs` 让帽口跟随骨骼，用阻尼弹簧近似帽身和毛球的惯性。储君的尖顶支撑帽身，因此帽身的弯曲和伸缩幅度较小。
+`Hat.cs` anchors each brim to a bone and uses damped springs for the crown and pom-pom. The Regent's pointed head supports the crown, so it bends and stretches less.
 
-`Fool.cs` 用 `Fool.svg` 给原有帽角着色。战斗和商店的 `FoolCuff.svg` 根据每支帽角前两节骨骼的夹角压缩内侧绒毛，选角、休息处和头像沿用 `Fur.svg`。染色区域按 v0.115.0 的图集坐标定位。游戏更新或换肤后若图集重排，需要重新核对四个场景的坐标。
+`Fool.cs` recolors the original points with `Fool.svg`. In combat and shops, the angle between the first two bones of each point compresses the inner edge of `FoolCuff.svg`. Character select, rest sites and portraits use `Fur.svg`. Recheck the four sets of v0.115.0 atlas coordinates if an update or a skin rearranges the textures.

@@ -11,12 +11,43 @@ public sealed class Mod
 {
     private readonly Hat _art = new();
     private readonly StringName _spineClass = new("SpineSprite");
+    private readonly AtlasTexture _cover = new();
 
     public static void Initialize()
     {
         var tree = (SceneTree)Engine.GetMainLoop();
-        tree.NodeAdded += new Mod().OnNodeAdded;
+        var mod = new Mod();
+        mod.RegisterCover();
+        tree.NodeAdded += mod.OnNodeAdded;
         GD.Print("[SantaHats] Ready.");
+    }
+
+    private void RegisterCover()
+    {
+        using var stream = typeof(Mod).Assembly.GetManifestResourceStream("SantaHats.mod_image.png");
+        if (stream == null)
+        {
+            GD.PushWarning("[SantaHats] Missing embedded cover.");
+            return;
+        }
+        var bytes = new byte[checked((int)stream.Length)];
+        stream.ReadExactly(bytes);
+        using var image = new Image();
+        var error = image.LoadPngFromBuffer(bytes);
+        if (error != Error.Ok)
+        {
+            GD.PushWarning($"[SantaHats] Cannot decode cover: {error}");
+            return;
+        }
+
+        // Center the square preview in the mod menu's left-aligned 603 x 380 area.
+        // Keep the atlas alive across menu cache clears, without a separate PCK.
+        image.GenerateMipmaps();
+        _cover.Atlas = ImageTexture.CreateFromImage(image);
+        _cover.Region = new Rect2(0, 0, image.GetWidth(), image.GetHeight());
+        var padding = image.GetHeight() * (603f / 380f) - image.GetWidth();
+        _cover.Margin = new Rect2(padding / 2, 0, padding, 0);
+        _cover.TakeOverPath("res://SantaHats/mod_image.png");
     }
 
     private void OnNodeAdded(Node node)

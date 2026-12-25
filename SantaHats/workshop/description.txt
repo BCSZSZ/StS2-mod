@@ -1,11 +1,3 @@
-[h1]全员圣诞帽[/h1] 六位角色各有自己的圣诞装扮。储君的尖顶把红帽撑得高高的，静默猎手的帽尖从两角之间垂下。愚者的两支帽角换上红布和白绒边，铃铛裹进了毛球里。冲刺时，帽尖和毛球会跟着晃动。
-
-别忘了看看储君王座下的小仆从和故障机器人的充能球！异鸟宝宝、小异鸟、瓦皮、佩尔的士兵和奥斯提也有自己的帽子。
-
-支持战斗、商店、休息处、选角画面和角色头像。纯外观，无需 BaseLib。更换原版骨骼或头像的皮肤可能影响位置。
-
-[h1]Santa Hats[/h1] Each of the six characters gets a different cut. The Regent wears a tall, pointed cap. The Silent’s hat folds between her horns. The Fool’s two floppy points turn red, with white fur at the base and bouncing pom-poms over the bells.
-
-Look for tiny hats on the Regent’s minions, every orb, Byrdpip, Byrdine, Wuppy, Pael’s Legion and Osty.
-
-Includes combat, shops, rest sites, character select and portraits. Cosmetic only. No BaseLib required. Skins that replace the original rigs or portraits may affect the fit.
+A hat for everyone.
+Obviously incompatible with skin mods. Turn off your NSFW skins and put on your Santa hat.
+Merry Christmas!
