@@ -55,13 +55,21 @@ func exercise(folder: String, rig: String):
 	root.add_child(sprite)
 	await process_frame
 	await process_frame
-	var anchors = sprite.find_children("SantaHat_*", "SpineBoneNode", false, false)
+	var anchors = sprite.find_children("SantaHat_*", "", false, false)
+	var jester = rig.contains("fool")
 	var expected = {"regent": 3, "regent_merchant": 3, "paels_legion": 3,
 		"characterselect_necrobinder": 2, "regent_weapon": 0}.get(rig, 1)
+	if jester:
+		expected = 2
+		assert(sprite.find_children("Fur*", "Sprite2D", true, false).size() == 2, rig)
 	assert(anchors.size() == expected, rig)
 	if rig in HEROES:
-		patterns[anchors[0].get_node("SantaHat").texture] = true
-	if rig == "ironclad":
+		if jester:
+			var dye = sprite.find_child("Fur", true, false).get_parent().get_normal_material()
+			patterns[dye.get_shader_parameter("wool")] = true
+		else:
+			patterns[anchors[0].get_node("SantaHat").texture] = true
+	if rig in ["ironclad", "silent", "characterselect_silent", "rest_site_silent"]:
 		await check_motion(sprite, anchors[0].get_node("SantaHat"))
 	if rig in ["characterselect_ironclad", "characterselect_silent"]:
 		check_portrait_fit(rig, anchors[0].get_node("SantaHat"))
@@ -79,9 +87,25 @@ func exercise(folder: String, rig: String):
 		skeleton.set_to_setup_pose()
 		sprite.get_animation_state().set_animation(action, false, 0)
 		animations += 1
-		for frame in 13:
+		var steps := 60 if jester or "silent" in rig else 12
+		for frame in steps + 1:
 			sprite.scale.x = -1.0 if frame % 2 else 1.0
-			sprite.update_skeleton(0.0 if frame == 0 else anim.get_duration() / 12.0)
+			sprite.update_skeleton(0.0 if frame == 0 else anim.get_duration() / steps)
+			if jester:
+				check_points(sprite, skeleton)
+				continue
+			if rig in ["silent", "silent_merchant"]:
+				var ring = sprite.get_node("SantaHornBinding")
+				assert(ring.global_transform.is_equal_approx(sprite.get_global_bone_transform("head_twist")))
+				assert(ring.get_child(0).visible == anchors[0].get_node("SantaHat").visible)
+				if action != "die":
+					var cap = anchors[0].get_node("SantaHat")
+					var opening = Vector2(-43, -13)
+					var pull = cap.material.get_shader_parameter("pull")
+					assert((opening + pull).distance_to(cap.to_local(ring.get_child(0).to_global(opening))) < 0.1, action)
+					var order = skeleton.get_draw_order().map(func(slot): return slot.get_data().get_name())
+					assert(order.find("bottom horn") < anchors[0].get_index(), action)
+					assert(anchors[0].get_index() == order.find("top horn"), action)
 			var shown := 0
 			for anchor in anchors:
 				var bone = anchor.name.trim_prefix("SantaHat_")
@@ -107,6 +131,24 @@ func exercise(folder: String, rig: String):
 				assert(shown == expected, rig)
 	sprite.free()
 
+func check_points(sprite, skeleton):
+	for piece in sprite.find_children("Fur*", "Sprite2D", true, false) + sprite.find_children("Pom", "Sprite2D", true, false):
+		var anchor = piece.get_parent()
+		var slot = skeleton.find_slot(anchor.get("slot_name"))
+		var bone = str(slot.get_bone().get_data().get_bone_name())
+		assert(anchor.global_transform.is_equal_approx(sprite.get_global_bone_transform(bone)), bone)
+		if piece.name == "Pom":
+			assert(piece.visible == (slot.get_attachment() != null), bone)
+		else:
+			var dye = anchor.get_normal_material()
+			assert(dye is ShaderMaterial)
+			if anchor.get("slot_name") in ["top_ear", "bottom_ear"]:
+				var seam = dye.get_shader_parameter("seam")
+				var center = anchor.transform * piece.position
+				assert(abs(seam.x * center.x + seam.y * center.y + seam.z) < 0.1, "Dye must start under the cuff")
+			assert(piece.texture.get_width() * piece.scale.x > 50)
+		transforms += 1
+
 func check_portrait_fit(rig: String, hat: Sprite2D):
 	# Sample the actual fur at features measured in the portrait's bone space.
 	# The SVG may be rasterized at a higher resolution than its logical size.
@@ -127,11 +169,13 @@ func check_portrait_fit(rig: String, hat: Sprite2D):
 func check_motion(sprite, hat):
 	var cuff = hat.transform
 	var cloth = hat.get_node("Cloth")
-	var before = cloth.skew
+	var before = cloth.transform
 	for step in 10:
 		sprite.position.x += 20
 		await process_frame
-	assert(hat.transform == cuff and abs(cloth.skew - before) > 0.001, "Cuff must stay fitted as the cloth bends")
+	assert(hat.transform == cuff and not cloth.transform.is_equal_approx(before), "The fitted panel must stay in place")
+	if cloth.position != Vector2.ZERO:
+		assert(cloth.position == before.origin and cloth.skew == 0 and cloth.scale.is_equal_approx(Vector2.ONE))
 	sprite.position.x = 0
 
 func diving_minion():
@@ -166,18 +210,21 @@ func portraits():
 	root.add_child(button)
 	await process_frame
 	await process_frame
-	var hat = button.get_node("SantaHat")
 	for hero in HEROES + ["ironclad_locked", "random"]:
 		icon.texture = load("res://images/packed/character_select/char_select_%s.png" % hero)
 		icon.draw.emit()
-		assert(hat.visible == (hero in HEROES), hero)
+		var layers = button.find_children("SantaH*", "Sprite2D", false, false).filter(func(node): return node.visible)
+		assert(layers.size() == (1 if hero in HEROES else 0), hero)
 		if hero in HEROES:
-			assert(hat.texture in patterns and hat.transform.is_finite(), hero)
+			var hat = layers[0]
+			assert(hat.transform.is_finite(), hero)
+			if hero not in ["silent", "fool"]:
+				assert(hat.texture in patterns, hero)
 			var avatar = load("res://scenes/ui/character_icons/%s_icon.tscn" % hero).instantiate()
 			root.add_child(avatar)
 			await process_frame
 			await process_frame
-			var small = avatar.get_node("SantaHat")
+			var small = avatar.get_node(NodePath(hat.name))
 			assert(small.visible and small.texture == hat.texture, hero)
 			avatar.free()
 	button.free()

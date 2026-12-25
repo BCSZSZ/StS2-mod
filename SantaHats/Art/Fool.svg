@@ -1,27 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1240" viewBox="0 0 1024 1240">
   <defs>
-    <linearGradient id="wool" x1=".08" y1=".7" x2=".91" y2=".28">
-      <stop stop-color="#73232a"/><stop offset=".54" stop-color="#ae342c"/><stop offset="1" stop-color="#db5733"/>
-    </linearGradient>
-    <linearGradient id="fur" x1="0" y1=".8" x2=".84" y2=".23">
-      <stop stop-color="#827973"/><stop offset=".48" stop-color="#c9bba2"/><stop offset="1" stop-color="#f0e4bf"/>
+    <linearGradient id="red" x1=".2" y1=".9" x2=".62" y2=".1">
+      <stop stop-color="#6f202b"/><stop offset=".55" stop-color="#b93629"/><stop offset="1" stop-color="#db5130"/>
     </linearGradient>
   </defs>
-  <g id="crown">
-    <path fill="url(#wool)" stroke="#422529" stroke-width="2.4" stroke-linejoin="round" d="M89 217L101 177 131 157 148 122Q177 77 222 83L245 95 286 105Q317 121 331 162L325 164 346 191 329 202 305 176 270 161 241 144 274 185 284 224Z"/>
-    <path fill="#69262b" d="M100 189L139 161 155 129 173 107 164 143 151 156 172 143 152 178 161 197 137 221 99 207Z"/>
-    <path fill="#7d2622" d="M230 114L262 131 264 142 301 162 319 184 285 170 242 145 256 176 221 151 199 160Z"/>
-    <path fill="#e76d3d" d="M181 100Q209 73 245 97L281 105 307 127 272 112 280 121 254 113 221 94 194 101Z"/>
-    <path fill="#e56b38" d="M309 130L327 160 316 156 340 180 325 172 306 144 291 130Z"/>
-    <path fill="#962826" d="M179 197L177 160 199 131 191 159 201 173 211 186Z"/>
-    <path fill="#eb8743" d="M209 161L259 185 270 201 233 192Z"/>
+  <!-- Separate ear meshes. The native animated outline clips these panels. -->
+  <g>
+    <path fill="url(#red)" d="M0 0H256V256H0Z"/>
+    <path fill="#71242c" d="M0 217L74 158 58 165 112 120 95 152 159 131 141 149 220 126 140 205 50 243 0 248Z"/>
+    <path fill="#f67a3e" d="M9 181L93 64 171 42 91 85 96 75 47 135 70 122Z"/>
   </g>
-  <g id="cuff" transform="translate(400 0)">
-    <path fill="#382026" opacity=".48" d="M81 221L110 247 144 246 170 266 210 261 241 248 265 253 290 238 231 210Z"/>
-    <path fill="url(#fur)" stroke="#52372c" stroke-width="2.4" stroke-linejoin="round" d="M72 218L87 193 109 183 126 190 123 183 152 193 184 195 206 185 224 191 249 185 277 196 282 204 296 208 302 234 291 230 274 243 248 236 224 241 216 251 196 248 174 254 154 240 148 244 124 233 103 234 100 229 83 233Z"/>
-    <path fill="#827060" d="M75 219L96 196 94 213 123 225 120 214 150 229 172 243 186 242 174 250 154 237 148 242 123 230 101 232 100 226 84 230Z"/>
-    <path fill="#e8d5a6" d="M120 195L145 197 154 203 182 202 174 210 150 214 133 203Z"/>
-    <path fill="#fff3be" d="M181 215L208 191 227 196 245 189 271 198 292 214 277 208 280 218 244 204 230 215 229 209 210 211 187 233Z"/>
-    <path fill="#c5a77c" d="M195 246L227 226 246 231 239 220 276 233 288 226 275 240 247 232 222 238 215 248Z"/>
+  <g transform="translate(272 0)">
+    <path fill="url(#red)" d="M0 0H256V256H0Z"/>
+    <path fill="#701e2b" d="M82 60L135 123 131 102 185 158 176 131 230 196 238 240 98 218Z"/>
+    <path fill="#fb8840" d="M133 29L199 86 218 145 183 93 179 102 163 60Z"/>
+  </g>
+  <!-- Front view. Only the two tips are dyed. The cuffs are separate sprites. -->
+  <g transform="translate(0 266)">
+    <path fill="url(#red)" d="M0 0H262L291 106 253 181 227 320 0 490Z"/>
+    <path fill="#76232a" d="M15 441L87 326 107 327 164 246 153 286 196 264 218 290 201 325 60 404 37 452Z"/>
+    <path fill="#ee703a" d="M8 424L69 232 163 136 149 188 171 173 112 239 86 302 73 291Z"/>
+    <path fill="#ffad5a" d="M17 406L40 334 72 300 35 395Z"/>
+    <path fill="#53232a" d="M178 253L213 135 235 133 212 197 199 280 217 235 223 317Z"/>
+    <path fill="url(#red)" d="M646 8L883 24 883 557 701 368 636 290 609 145Z"/>
+    <path fill="#f47e40" d="M653 58L825 195 797 194 854 279 762 203 763 179 714 156Z"/>
+    <path fill="#702034" d="M660 277L716 214 698 262 750 263 807 292 771 290 850 374 865 526 779 472 690 351Z"/>
+    <path fill="#521b29" d="M694 300L761 312 817 358 734 335 775 379 684 335Z"/>
+  </g>
+  <!-- Rest site -->
+  <g transform="translate(0 896) scale(.8)">
+    <path fill="url(#red)" d="M0 0H164L203 125 154 189 0 314ZM565 0H429L418 117 451 190 565 304Z"/>
+    <path fill="#71232f" d="M0 287L56 197 73 203 102 154 92 192 171 133 134 218 4 311ZM423 141L489 180 484 165 554 230 563 285 421 195Z"/>
+    <path fill="#f67c3e" d="M24 198L54 87 136 64 80 130 80 118ZM440 72L514 114 530 196 488 131 484 146Z"/>
   </g>
 </svg>

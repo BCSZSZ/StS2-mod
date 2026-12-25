@@ -4,18 +4,41 @@ namespace SantaHats;
 
 internal enum Cut
 {
-    Ironclad, Silent, Regent, Necrobinder, Defect, Fool, Perch, Osty, Pael, Wuppy, Knit, Orb,
-    IroncladPortrait, SilentPortrait
+    Ironclad, Silent, Regent, Necrobinder, Defect, Perch, Osty, Pael, Wuppy, Knit, Orb,
+    IroncladPortrait, SilentPortrait, SilentRest
 }
 
 internal sealed class Hat
 {
-    // Each drawing has two 400 x 320 panels. Both are registered to the same
-    // head cross-section at (200, 230). The actual contact edge varies by cut.
+    // Moving and fitted panels share the same (200, 230) origin. The Silent
+    // also has a third panel for the near horn's independently moving seam.
     private readonly Dictionary<Cut, ImageTexture> _patterns = new();
-    private readonly ImageTexture _pom = LoadLayer("Pom");
+    public ImageTexture Pom { get; } = LoadLayer("Pom");
+    private Fool? _fool;
+    public Fool Jester => _fool ??= new Fool(this);
+    private ImageTexture? _badges, _fur;
+    public ImageTexture Badges => _badges ??= LoadLayer("Badges");
+    public ImageTexture Fur => _fur ??= LoadLayer("Fur");
+    private Shader? _hornShader;
 
-    private static ImageTexture LoadLayer(string name)
+    public ShaderMaterial HornSeam() => new()
+    {
+        Shader = _hornShader ??= new Shader { Code = """
+            shader_type canvas_item;
+            uniform vec2 pull;
+            varying vec4 tint;
+            void vertex() { tint = COLOR; }
+            void fragment() {
+                vec2 p = UV / TEXTURE_PIXEL_SIZE - vec2(400.0, 0.0);
+                float radius = length(p - vec2(157.0, 217.0) - pull);
+                float weight = 1.0 - smoothstep(24.0, 138.0, radius);
+                weight *= 1.0 - smoothstep(290.0, 330.0, p.y);
+                COLOR = texture(TEXTURE, UV - pull * weight * TEXTURE_PIXEL_SIZE) * tint;
+            }
+            """ }
+    };
+
+    internal static ImageTexture LoadLayer(string name)
     {
         using var stream = typeof(Hat).Assembly.GetManifestResourceStream($"SantaHats.Art.{name}.svg")
             ?? throw new InvalidDataException($"Missing SantaHats artwork: {name}");
@@ -61,7 +84,7 @@ internal sealed class Hat
             RegionEnabled = true, RegionRect = new(0, 0, 400, 320)
         };
         cuff.AddChild(cloth);
-        cloth.AddChild(new Sprite2D { Name = "Pom", Texture = _pom });
+        cloth.AddChild(new Sprite2D { Name = "Pom", Texture = Pom });
         return cuff;
     }
 
@@ -80,13 +103,13 @@ internal sealed class Hat
         var (x, y, diameter) = cut switch
         {
             Cut.Ironclad => (66, 195, 65),
-            Cut.Silent => (345, 194, 54),
+            Cut.Silent => (282, 161, 52),
+            Cut.SilentRest => (296, 163, 52),
             Cut.IroncladPortrait => (315, 224, 42),
-            Cut.SilentPortrait => (69, 238, 48),
+            Cut.SilentPortrait => (59, 251, 51),
             Cut.Regent => (83, 155, 57),
             Cut.Necrobinder => (57, 235, 67),
             Cut.Defect => (345, 214, 73),
-            Cut.Fool => (343, 202, 60),
             Cut.Perch => (54, 207, 64),
             Cut.Pael => (48, 214, 61),
             Cut.Wuppy => (343, 205, 60),
@@ -95,8 +118,18 @@ internal sealed class Hat
             Cut.Orb => (70, 183, 64),
             _ => throw new ArgumentOutOfRangeException(nameof(cut))
         };
+        // Horn openings and the entire fitted crown are on the stationary panel.
+        // Only the loose end pivots, with its hinge buried inside the fold.
+        cloth.Position = cut switch
+        {
+            Cut.Silent => new(-45, -151),
+            Cut.SilentRest => new(-20, -149),
+            Cut.SilentPortrait => new(31, -73),
+            _ => Vector2.Zero
+        };
+        cloth.Offset = cuff.Offset - cloth.Position;
         var pom = cloth.GetNode<Sprite2D>("Pom");
-        pom.Position = new(x - 200, y - 230);
+        pom.Position = new Vector2(x - 200, y - 230) - cloth.Position;
         pom.Scale = Vector2.One * (diameter / 72f);
     }
 
@@ -126,9 +159,17 @@ internal sealed class Hat
             pull = pull.Clamp(new Vector2(-.14f, -.07f), new Vector2(.14f, .07f));
             velocity += ((pull - bend) * 230 - velocity * 21) * dt;
             bend += velocity * dt;
-            cloth.Skew = bend.X * give;
-            cloth.Scale = new(1, 1 + bend.Y * give);
-            pom.Position = tip + new Vector2(bend.X * 70, -bend.Y * 80);
+            if (cloth.Position != Vector2.Zero)
+            {
+                cloth.Rotation = .55f * bend.X + .35f * bend.Y;
+                pom.Position = tip + new Vector2(bend.X * 28, -bend.Y * 40);
+            }
+            else
+            {
+                cloth.Skew = bend.X * give;
+                cloth.Scale = new(1, 1 + bend.Y * give);
+                pom.Position = tip + new Vector2(bend.X * 70, -bend.Y * 80);
+            }
         });
     }
 }

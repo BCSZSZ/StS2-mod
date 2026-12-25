@@ -46,7 +46,8 @@ public sealed class Mod
             return;
         var rig = Path.GetFileName(path)[..^suffix.Length];
         var fittings = Fitting.For(rig);
-        if (fittings.Length == 0)
+        bool jester = rig is "fool" or "fool_merchant" or "restsite_fool" or "character_select_fool";
+        if (fittings.Length == 0 && !jester)
             return;
 
         var spine = new MegaSprite(sprite);
@@ -54,6 +55,12 @@ public sealed class Mod
         {
             if (!sprite.IsInsideTree())
                 return;
+
+            if (jester)
+            {
+                _art.Jester.Attach(sprite, spine, rig);
+                return;
+            }
 
             var skeleton = spine.GetSkeleton()!;
             foreach (var fit in fittings)
@@ -68,13 +75,32 @@ public sealed class Mod
                     GD.PushWarning($"[SantaHats] Missing bone or slot for {rig}/{fit.Bone}, skipping.");
                     continue;
                 }
-                // Native Follow mode tracks the final animated pose, including flips and squash.
-                var anchor = ClassDB.Instantiate("SpineBoneNode").As<Node2D>();
+                Node2D anchor;
+                if (fit.Cut == Cut.Silent)
+                {
+                    if (skeleton.FindSlot("hood top") == null || skeleton.FindSlot("top horn") == null ||
+                        skeleton.FindBone("head_twist") == null)
+                    {
+                        GD.PushWarning($"[SantaHats] Missing hood or antler for {rig}, skipping.");
+                        continue;
+                    }
+                    // The near horn moves independently. Draw the crown between the hood
+                    // and horn. Spine reorders these slots after each pose, counting the
+                    // old node position if it was earlier in the previous draw order.
+                    anchor = MegaSlotNode.Create(sprite, "hood top");
+                    spine.ConnectWorldTransformsChanged(Callable.From<Node2D>(s => s.MoveChild(anchor, -1)));
+                }
+                else
+                {
+                    anchor = ClassDB.Instantiate("SpineBoneNode").As<Node2D>();
+                    sprite.AddChild(anchor);
+                    anchor.Set("bone_name", fit.Bone);
+                }
                 anchor.Name = name;
-                sprite.AddChild(anchor);
-                anchor.Set("bone_name", fit.Bone);
                 var hat = _art.Add(anchor);
                 _art.Fit(hat, fit.Cut, new(fit.X, fit.Y), fit.Width, fit.Degrees);
+                if (fit.Cut == Cut.Silent)
+                    AttachHornBinding(sprite, spine, hat);
                 spine.ConnectWorldTransformsChanged(Hat.Motion(hat, fit.Cut));
                 if (slot != null)
                 {
@@ -96,7 +122,36 @@ public sealed class Mod
         });
     }
 
-    private static bool HasAttachment(GodotObject slot)
+    private void AttachHornBinding(Node2D sprite, MegaSprite spine, Sprite2D hat)
+    {
+        // The horn moves as much as 46 artwork pixels relative to the hood on a hit.
+        // Express the lip in head_twist space measured in the idle pose.
+        var horn = ClassDB.Instantiate("SpineBoneNode").As<Node2D>();
+        horn.Name = "SantaHornBinding";
+        sprite.AddChild(horn);
+        horn.Set("bone_name", "head_twist");
+        var binding = new Sprite2D
+        {
+            Texture = hat.Texture, RegionEnabled = true, RegionRect = new(800, 0, 400, 320),
+            TextureFilter = hat.TextureFilter, Centered = false, Offset = hat.Offset,
+            Position = new(-5.77f, -40.66f), RotationDegrees = 55.72f, Scale = hat.Scale
+        };
+        horn.AddChild(binding);
+        hat.VisibilityChanged += () => binding.Visible = hat.Visible;
+        var seam = _art.HornSeam();
+        hat.Material = seam;
+        // Pull the nearby wool along with the opening. Keep the brow and tail hinge fixed.
+        var root = new Vector2(-43, -13);
+        spine.ConnectWorldTransformsChanged(Callable.From<Node2D>(_ =>
+        {
+            if (!hat.Visible || Math.Abs(hat.GlobalTransform.Determinant()) < 1e-8f)
+                return;
+            var offset = hat.ToLocal(binding.ToGlobal(root)) - root;
+            seam.SetShaderParameter("pull", offset);
+        }));
+    }
+
+    internal static bool HasAttachment(GodotObject slot)
     {
         using var value = slot.Call("get_attachment");
         using var attachment = value.AsGodotObject();
