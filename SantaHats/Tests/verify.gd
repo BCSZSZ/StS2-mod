@@ -4,6 +4,8 @@ const HEROES = ["ironclad", "silent", "regent", "necrobinder", "defect", "fool"]
 var animations := 0
 var transforms := 0
 var patterns := {}
+var cuffs := {}
+var roll_image: Image
 
 func _initialize():
 	call_deferred("run")
@@ -28,6 +30,8 @@ func run():
 	await exercise("characters/regent", "regent_weapon")
 	await diving_minion()
 	await portraits()
+	for slot in ["top_ear", "bottom_ear"]:
+		assert(cuffs[slot].size.x > 0.1 and cuffs[slot].size.y > 0.25, "Rigid cuff on " + slot)
 	assert(patterns.size() == HEROES.size(), "Each player needs a distinct silhouette")
 	print("SantaHats PASS — %d animations, %d bone transforms" % [animations, transforms])
 	quit()
@@ -143,11 +147,32 @@ func check_points(sprite, skeleton):
 			var dye = anchor.get_normal_material()
 			assert(dye is ShaderMaterial)
 			if anchor.get("slot_name") in ["top_ear", "bottom_ear"]:
-				var seam = dye.get_shader_parameter("seam")
-				var center = anchor.transform * piece.position
-				assert(abs(seam.x * center.x + seam.y * center.y + seam.z) < 0.1, "Dye must start under the cuff")
-			assert(piece.texture.get_width() * piece.scale.x > 50)
+				assert(piece.visible == (slot.get_attachment() != null), bone)
+				check_roll(piece, dye, str(anchor.get("slot_name")))
+			assert(piece.get_rect().size.x * piece.scale.x > 50)
 		transforms += 1
+
+func check_roll(piece: Sprite2D, dye: ShaderMaterial, slot: String):
+	var pinch: float = piece.material.get_shader_parameter("pinch")
+	var pose = Vector2(piece.rotation, pinch)
+	assert(pose.is_finite() and abs(pinch) < 1.0, slot)
+	if piece.visible:
+		cuffs[slot] = cuffs.get(slot, Rect2(pose, Vector2.ZERO)).expand(pose)
+	assert(piece.has_node("HoodFold") == (slot == "top_ear"))
+	var seam: Vector3 = dye.get_shader_parameter("seam")
+	var across: Vector3 = dye.get_shader_parameter("across")
+	if not roll_image:
+		roll_image = piece.texture.get_image()
+	# Sample the curved dye boundary through the moving mesh and the compressed pile.
+	for x in [-80, -40, 0, 40, 80]:
+		var local = Vector2(x, 0.004 * x * x - 16)
+		var mesh = piece.get_parent().transform * (piece.transform * local)
+		var point = Vector3(mesh.x, mesh.y, 1)
+		var uv = Vector2(across.dot(point), seam.dot(point))
+		assert(uv.distance_to(local) < 0.1, "The seam slipped off the ear")
+		uv.y /= 1.0 - pinch * uv.x / piece.region_rect.size.x
+		var sample = Vector2i(uv - piece.get_rect().position)
+		assert(roll_image.get_pixelv(sample).a > 0.9, "Exposed dye at " + str(sample))
 
 func check_portrait_fit(rig: String, hat: Sprite2D):
 	# Sample the actual fur at features measured in the portrait's bone space.

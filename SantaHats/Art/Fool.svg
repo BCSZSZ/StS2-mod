@@ -9,11 +9,17 @@
     <path fill="url(#red)" d="M0 0H256V256H0Z"/>
     <path fill="#71242c" d="M0 217L74 158 58 165 112 120 95 152 159 131 141 149 220 126 140 205 50 243 0 248Z"/>
     <path fill="#f67a3e" d="M9 181L93 64 171 42 91 85 96 75 47 135 70 122Z"/>
+    <path fill="#97252a" d="M193 40L213 58 188 63 181 83 158 88 162 80 134 94 177 63Z"/>
+    <path fill="#ff8747" d="M160 52L190 46 163 64 165 60 135 79Z"/>
+    <path fill="#6b1e29" d="M217 77L215 110 185 104 153 114 165 102 134 108 181 93 194 96Z"/>
+    <path fill="#eb5b33" d="M118 120L156 113 148 121 187 106 208 117 177 116 142 131 148 122Z"/>
   </g>
   <g transform="translate(272 0)">
     <path fill="url(#red)" d="M0 0H256V256H0Z"/>
     <path fill="#701e2b" d="M82 60L135 123 131 102 185 158 176 131 230 196 238 240 98 218Z"/>
     <path fill="#fb8840" d="M133 29L199 86 218 145 183 93 179 102 163 60Z"/>
+    <path fill="#8c1f2b" d="M127 66L140 84 156 89 181 124 157 106 161 112 135 95ZM136 38L164 73 146 62Z"/>
+    <path fill="#e95730" d="M144 61L179 100 159 88Z"/>
   </g>
   <!-- Front view. Only the two tips are dyed. The cuffs are separate sprites. -->
   <g transform="translate(0 266)">

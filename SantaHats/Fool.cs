@@ -8,7 +8,22 @@ namespace SantaHats;
 internal sealed class Fool(Hat art)
 {
     private readonly ImageTexture _pattern = Hat.LoadLayer("Fool");
+    private ImageTexture? _cuff;
+    private Shader? _roll;
     private Shader? _shader;
+
+    private const string Roll = """
+        shader_type canvas_item;
+        uniform float pinch;
+        varying vec4 tint;
+        void vertex() { tint = COLOR; }
+        void fragment() {
+            // Shorten the pile inside the bend and let it fan out on the far side.
+            float side = 2.0 * UV.x - 0.5;
+            float y = (UV.y - 0.5) / (1.0 - pinch * side);
+            COLOR = texture(TEXTURE, vec2(UV.x, clamp(y + 0.5, 0.0, 1.0))) * tint;
+        }
+        """;
 
     private const string Dye = """
         shader_type canvas_item;
@@ -17,16 +32,19 @@ internal sealed class Fool(Hat art)
         uniform bool rotated;
         uniform vec4 patch;
         uniform vec3 seam = vec3(0.0, 0.0, 1.0);
+        uniform vec3 across;
         varying vec4 tint;
-        varying float distance_to_seam;
+        varying vec2 fold;
         void vertex() {
             tint = COLOR;
-            distance_to_seam = dot(vec3(VERTEX, 1.0), seam);
+            vec3 pos = vec3(VERTEX, 1.0);
+            fold = vec2(dot(pos, across), dot(pos, seam));
         }
         void fragment() {
             vec2 p = (UV / TEXTURE_PIXEL_SIZE - region.xy) / region.zw;
             if (rotated) { p = vec2(1.0 - p.y, p.x); }
-            if (distance_to_seam >= 0.0 && all(greaterThanEqual(p, vec2(0.0))) && all(lessThanEqual(p, vec2(1.0)))) {
+            float edge = fold.y + 16.0 - 0.004 * min(fold.x * fold.x, 8100.0);
+            if (edge >= 0.0 && all(greaterThanEqual(p, vec2(0.0))) && all(lessThanEqual(p, vec2(1.0)))) {
                 vec4 paint = texture(wool, (patch.xy + p * patch.zw) / vec2(textureSize(wool, 0)));
                 vec3 dye = paint.rgb * (0.4 + 0.7 * texture(TEXTURE, UV).r);
                 COLOR.rgb = mix(COLOR.rgb, dye * tint.rgb, paint.a);
@@ -71,28 +89,18 @@ internal sealed class Fool(Hat art)
         float diameter = 41;
         void Trim(Node2D parent, string slot, Vector2 center, float angle, float width)
         {
+            bool moving = slot is "top_ear" or "bottom_ear";
             var fur = new Sprite2D
             {
-                Name = parent.HasNode("Fur") ? "FurRight" : "Fur", Texture = art.Fur, Position = center, RotationDegrees = angle,
+                Name = parent.HasNode("Fur") ? "FurRight" : "Fur",
+                Texture = moving ? (_cuff ??= Hat.LoadLayer("FoolCuff")) : art.Fur,
+                Position = center, RotationDegrees = angle,
                 Scale = Vector2.One * (width / 236), TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps
             };
             parent.AddChild(fur);
             Track(fur, slot);
-            if (slot is "top_ear" or "bottom_ear")
-            {
-                // Only dye the tip side of the cuff. The ears can flip and
-                // stretch independently, so calculate the dividing line in mesh space.
-                using var value = parent.Call("get_normal_material");
-                var dye = value.As<ShaderMaterial>();
-                void FitSeam(Node2D _)
-                {
-                    var fold = parent.Transform * fur.Transform;
-                    var outward = fold.Y.Normalized();
-                    dye.SetShaderParameter("seam", new Vector3(outward.X, outward.Y, -outward.Dot(fold.Origin)));
-                }
-                FitSeam(sprite);
-                spine.ConnectWorldTransformsChanged(Callable.From<Node2D>(FitSeam));
-            }
+            if (moving)
+                FitRoll(spine, parent, fur, slot == "top_ear");
         }
         void Track(Sprite2D piece, string name)
         {
@@ -116,8 +124,8 @@ internal sealed class Fool(Hat art)
                     !shop, new(0, 0, 256, 256));
                 var back = Dress(sprite, "bottom_ear", shop ? new(1583, 228, 67, 65) : new(850, 2, 54, 56),
                     shop, new(272, 0, 256, 256));
-                Trim(front, "top_ear", new(-4, 9), 69, 88);
-                Trim(back, "bottom_ear", new(23, 9), -51, 78);
+                Trim(front, "top_ear", new(-4, 9), 69, 86);
+                Trim(back, "bottom_ear", new(21, 13), -51, 72);
                 break;
             case "character_select_fool":
                 head = Dress(sprite, "head", new(4567, 800, 619, 884), true, new(0, 266, 884, 619));
@@ -149,5 +157,47 @@ internal sealed class Fool(Hat art)
         }
         Cover("bell_1", first);
         Cover("bell_2", second);
+    }
+
+    private void FitRoll(MegaSprite spine, Node2D parent, Sprite2D fur, bool front)
+    {
+        var roll = new ShaderMaterial { Shader = _roll ??= new Shader { Code = Roll } };
+        fur.Material = roll;
+        fur.RegionEnabled = true;
+        fur.RegionRect = new(0, 0, 256, 224);
+        if (front)
+            fur.AddChild(new Sprite2D
+            {
+                Name = "HoodFold", Texture = fur.Texture, ShowBehindParent = true,
+                RegionEnabled = true, RegionRect = new(256, 0, 256, 224)
+            });
+        using var value = parent.Call("get_normal_material");
+        var dye = value.As<ShaderMaterial>();
+        var rest = fur.Transform;
+        var axis = Vector2.FromAngle(Mathf.DegToRad(front ? -145 : 39));
+        void Fit(Node2D _)
+        {
+            if (Math.Abs(parent.GlobalTransform.Determinant()) < 1e-8f)
+                return;
+            if (spine.GetGlobalBoneTransform(front ? "ear_l1" : "ear_r1") is not { } first ||
+                spine.GetGlobalBoneTransform(front ? "ear_l2" : "ear_r2") is not { } next)
+                return;
+            var local = parent.GlobalTransform.AffineInverse();
+            var tangent = local.BasisXform(first.X);
+            float tilt = axis.AngleTo(tangent);
+            float bend = tangent.AngleTo(local.BasisXform(next.X));
+            // The near seam is sewn to the face of the hood. The far one
+            // projects behind it and follows more of the point's swing.
+            float swing = Math.Clamp(tilt, -1.9f, 1.9f) * (front ? .24f : .8f);
+            fur.Transform = rest.Rotated(swing);
+            roll.SetShaderParameter("pinch", Math.Clamp(-.62f * bend - .35f * tilt, -.82f, .82f));
+
+            // Convert the deformed mesh vertices to the cuff's artwork space.
+            var inv = (parent.Transform * fur.Transform).AffineInverse();
+            dye.SetShaderParameter("across", new Vector3(inv.X.X, inv.Y.X, inv.Origin.X));
+            dye.SetShaderParameter("seam", new Vector3(inv.X.Y, inv.Y.Y, inv.Origin.Y));
+        }
+        Fit(parent);
+        spine.ConnectWorldTransformsChanged(Callable.From<Node2D>(Fit));
     }
 }
