@@ -1,6 +1,8 @@
 # A Santa Hat for Everyone
 
-![The Defect wearing a Santa hat](workshop/icon.png)
+[![The Defect wearing a Santa hat](workshop/icon.png)](https://steamcommunity.com/sharedfiles/filedetails/?id=3863002934)
+
+[View on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3863002934)
 
 A standalone cosmetic mod for Slay the Spire 2, fitted to the original v0.115.0 characters. It leaves combat and saves alone and requires neither BaseLib nor CardValueOverlay.
 
