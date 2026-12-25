@@ -63,6 +63,8 @@ func exercise(folder: String, rig: String):
 		patterns[anchors[0].get_node("SantaHat").texture] = true
 	if rig == "ironclad":
 		await check_motion(sprite, anchors[0].get_node("SantaHat"))
+	if rig in ["characterselect_ironclad", "characterselect_silent"]:
+		check_portrait_fit(rig, anchors[0].get_node("SantaHat"))
 	for anim in data.get_animations():
 		var action: String = anim.get_name()
 		if action.begins_with("_") or expected == 0:
@@ -104,6 +106,23 @@ func exercise(folder: String, rig: String):
 			else:
 				assert(shown == expected, rig)
 	sprite.free()
+
+func check_portrait_fit(rig: String, hat: Sprite2D):
+	# Sample the actual fur at features measured in the portrait's bone space.
+	# The SVG may be rasterized at a higher resolution than its logical size.
+	var image = hat.texture.get_image()
+	var scale = Vector2(image.get_size()) / hat.texture.get_size()
+	var pixel = func(point: Vector2):
+		var uv = hat.transform.affine_inverse() * point - hat.offset + hat.region_rect.position
+		assert(hat.region_rect.has_point(uv))
+		return image.get_pixelv(Vector2i(uv * scale)).a
+	if rig == "characterselect_ironclad":
+		for point in [Vector2(806, -142), Vector2(692, -422), Vector2(624, 217)]:
+			assert(pixel.call(point) > 0.9, "The cuff must cover all three visor peaks")
+	else:
+		assert(pixel.call(Vector2(-1347, 1413)) < 0.1, "Keep the near horn exposed")
+		assert(pixel.call(Vector2(-1389, 1346)) > 0.9, "Wrap the fur under the horn")
+		assert(pixel.call(Vector2(-1038, 1379)) > 0.9, "Seat the front on the hood")
 
 func check_motion(sprite, hat):
 	var cuff = hat.transform

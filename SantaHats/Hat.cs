@@ -4,7 +4,8 @@ namespace SantaHats;
 
 internal enum Cut
 {
-    Ironclad, Silent, Regent, Necrobinder, Defect, Fool, Perch, Osty, Pael, Wuppy, Knit, Orb
+    Ironclad, Silent, Regent, Necrobinder, Defect, Fool, Perch, Osty, Pael, Wuppy, Knit, Orb,
+    IroncladPortrait, SilentPortrait
 }
 
 internal sealed class Hat
@@ -20,7 +21,9 @@ internal sealed class Hat
             ?? throw new InvalidDataException($"Missing SantaHats artwork: {name}");
         using var reader = new StreamReader(stream);
         using var image = new Image();
-        var result = image.LoadSvgFromString(reader.ReadToEnd());
+        // The selection screen can draw a single cuff over 600 pixels wide.
+        int resolution = name is nameof(Cut.IroncladPortrait) or nameof(Cut.SilentPortrait) ? 3 : 1;
+        var result = image.LoadSvgFromString(reader.ReadToEnd(), resolution);
         if (result != Error.Ok)
             throw new InvalidDataException($"Cannot render {name}.svg: {result}");
         // Bake a little pigment variation into the large portraits. Mipmaps
@@ -37,7 +40,10 @@ internal sealed class Hat
         }
         image.SetData(image.GetWidth(), image.GetHeight(), false, image.GetFormat(), pixels);
         image.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(image);
+        var texture = ImageTexture.CreateFromImage(image);
+        if (resolution > 1)
+            texture.SetSizeOverride(image.GetSize() / resolution);
+        return texture;
     }
 
     public Sprite2D Add(Node parent)
@@ -75,6 +81,8 @@ internal sealed class Hat
         {
             Cut.Ironclad => (66, 195, 65),
             Cut.Silent => (345, 194, 54),
+            Cut.IroncladPortrait => (315, 224, 42),
+            Cut.SilentPortrait => (69, 238, 48),
             Cut.Regent => (83, 155, 57),
             Cut.Necrobinder => (57, 235, 67),
             Cut.Defect => (345, 214, 73),

@@ -41,8 +41,8 @@ internal readonly record struct Fitting(Cut Cut, string Bone, int X, int Y, int 
         "restsite_fool" => [new(Cut.Fool, "head", 108, -12, 116, 90)],
         "rest_site_osty" => [new(Cut.Osty, "palm", 8, -20, 198, -23)],
 
-        "characterselect_ironclad" => [new(Cut.Ironclad, "bod4", 600, -9, -674, 91)],
-        "characterselect_silent" => [new(Cut.Silent, "character", -1144, 1401, -536, 154)],
+        "characterselect_ironclad" => [new(Cut.IroncladPortrait, "bod4", 455, -99, 1080, 99)],
+        "characterselect_silent" => [new(Cut.SilentPortrait, "character", -1169, 1285, 680, 168)],
         "characterselect_regent" => [new(Cut.Regent, "head", 606, 16, 366, 87)],
         "characterselect_necrobinder" => [
             new(Cut.Necrobinder, "head", 248, -48, -420, 99),
