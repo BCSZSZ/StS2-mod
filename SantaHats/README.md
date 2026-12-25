@@ -30,7 +30,8 @@ Use .NET 9 and an installed copy of the game. On Windows, set `STS2_MOD_PROFILE`
 
 - The offline test loads local game resources and the Spine extension in headless Godot. It checks the menu cover, bone tracking, flips, form changes, hat motion, portrait changes and duplicate attachments. Check character select cropping, attacks and multiplayer portraits in game.
 - Close the game before local installation. The script stages the two runtime files separately and verifies each copy with SHA-256.
-- Workshop packaging prepares the ZIP, content folder, preview, icon, description and a private new-item VDF in `dist/workshop/SantaHats/`. It runs offline and leaves the CardValueOverlay listing alone.
+- Workshop packaging prepares the ZIP, content folder, preview, icon, description and a public Workshop VDF in `dist/workshop/SantaHats/`. It runs offline and leaves the CardValueOverlay listing alone.
+- To publish a release, run `.\SantaHats\scripts\publish-workshop.ps1`. Pass `-AllowLocalMod` only when the publisher has a local copy and is not subscribed. The script stages a fresh build and uses the item ID in `workshop/publishedfileid.txt`.
 
 ## Adjusting the fit
 

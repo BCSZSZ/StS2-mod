@@ -1,9 +1,18 @@
-# Prepare a new, private Workshop item. This command does not contact Steam.
+# Stage a public Workshop package offline. Only publish-workshop.ps1 contacts Steam.
 $ErrorActionPreference = "Stop"
 $project = Split-Path -Parent $PSScriptRoot
 $repo = Split-Path -Parent $project
 $output = Join-Path $repo "dist\workshop\SantaHats"
 $content = Join-Path $output "content"
+$itemId = (Get-Content -LiteralPath (Join-Path $project "workshop\publishedfileid.txt") -Raw).Trim()
+if ($itemId -notmatch '^(0|[1-9]\d*)$') { throw "Invalid SantaHats Workshop ID." }
+$vdfPath = Join-Path $output "workshop_item.local.vdf"
+if (Test-Path -LiteralPath $vdfPath) {
+    $previous = Get-Content -LiteralPath $vdfPath -Raw
+    if ($previous -match '"publishedfileid"\s+"([1-9]\d*)"' -and $Matches[1] -ne $itemId) {
+        throw "Check SantaHats Workshop ID $($Matches[1]) before overwriting the local VDF."
+    }
+}
 & "$PSScriptRoot\build-staged-mod.ps1" -Target workshop -Destination $content
 $manifest = Get-Content -LiteralPath (Join-Path $content "SantaHats.json") -Raw -Encoding UTF8 | ConvertFrom-Json
 $preview = Join-Path $output "preview.png"
@@ -31,8 +40,8 @@ $vdf = @"
 "workshopitem"
 {
     "appid"           "2868840"
-    "publishedfileid" "0"
-    "visibility"      "2"
+    "publishedfileid" "$itemId"
+    "visibility"      "0"
     "contentfolder"   "$(ConvertTo-WorkshopValue $content)"
     "previewfile"     "$(ConvertTo-WorkshopValue $preview)"
     "title"           "$(ConvertTo-WorkshopValue $manifest.name)"
@@ -40,5 +49,5 @@ $vdf = @"
     "changenote"      "$($manifest.version)"
 }
 "@
-[IO.File]::WriteAllText((Join-Path $output "workshop_item.local.vdf"), $vdf)
+[IO.File]::WriteAllText($vdfPath, $vdf)
 Write-Output "Prepared $zip. No upload performed."

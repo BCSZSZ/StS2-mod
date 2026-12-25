@@ -3,7 +3,7 @@
   "name": "A Santa Hat for Everyone",
   "author": "BCSZSZ",
   "description": "A hat for everyone.\nObviously incompatible with skin mods. Turn off your NSFW skins and put on your Santa hat.\nMerry Christmas!",
-  "version": "v1.0.5",
+  "version": "v1.0.6",
   "min_game_version": "0.115.0",
   "has_pck": false,
   "has_dll": true,
